@@ -3,7 +3,7 @@
 # bmo-text
 
 The base library for reading and writing markdown and text the way a chat room, the console and the
-archive read it: markdown into Telegram's HTML and plain text, the structure check of a piece of markup,
+artifact read it: markdown into Telegram's HTML and plain text, the structure check of a piece of markup,
 the fold and the division into messages, web addresses in running text, the dash rewrite, the check of a
 text against a glossary of banned terms, the answer ceiling, the structure of a markdown document, a
 search finding's structure lines, the parts of a text handed to a translator and an HTML page read into lines.

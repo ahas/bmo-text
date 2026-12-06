@@ -2,7 +2,7 @@
 
 # bmo-text
 
-一个基础库,按照聊天房间、控制台和归档读取的方式来读写 Markdown 与文本:把 Markdown 转成 Telegram 的 HTML 和纯文本、
+一个基础库,按照聊天房间、控制台和制品读取的方式来读写 Markdown 与文本:把 Markdown 转成 Telegram 的 HTML 和纯文本、
 检查一段标记的结构、折叠与拆分成多条消息、正文中的网址、破折号改写、按禁用词表检查文本、回答长度上限、Markdown 文档的
 结构、搜索结果的结构行、交给翻译器的文本片段,以及把 HTML 页面读成行。这些读取逻辑只在 Rust crate 中写一次;TypeScript
 包就是把该 crate 构建成 WebAssembly 的产物,在 Bun、Node 和浏览器中都会在 import 时同步加载。除非名称中带有 `chars`,
