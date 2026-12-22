@@ -8,8 +8,9 @@
   one module at a time as `bmo-text/<module>`. Its exports are stated in `docs/api.md`.
 - **The cases** both sides are held to, one file per module under `cases/`, named in `docs/api.md`.
 
-The version is the set's, the git tag of a release; the manifests' versions are placeholders that never move. A consumer pins no version: it depends on this repository by path and is built against the
-checkout beside it.
+The version is the set's, the git tag of a release; the manifests' versions are placeholders that never move.
+A consumer pins no version: it depends on this repository by path and is built against the checkout beside
+it.
 
 ## What this repository calls
 
