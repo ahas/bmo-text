@@ -14,7 +14,7 @@ and depends on no repository.
   language.
 - **One crate, split into modules.** Nothing in the crate has to stand apart, so there is no `crates/`
   workspace. Each reading is one module under `src/`; its tests are one file under `tests/`, beside the
-  repository test that holds the repository's own shape.
+  repository test that holds the two sides to one list of modules.
 - **One package, one file per module.** Each module is a file at the top of `package/`, exported by its
   name, that answers by calling the crate's WebAssembly build (「One implementation」); its tests are under
   `package/tests/`. The package's `check` script runs its static check and its tests together, and is how
@@ -135,10 +135,8 @@ and depends on no repository.
   line of a real conversation are kept out of code, comments, documents, test fixtures and commit
   messages. A value that differs per deployment is configuration the consumer passes in; an example is a
   neutral word. `docs/PERSONAL-DATA.md` states the rule and the two values the owner allows.
-- **The repository test holds every file to it.** A file fails the test where it holds an email address,
-  a home path, a phone number, a token or a private address. The report names the file, the line and the
-  kind, never the value. The encoded bytes the WebAssembly build writes are not scanned: they are
-  generated, and a long run of encoded bytes is no one's writing.
+- **The testbed holds the repository to it.** The `personal-data` quick check `testbed.toml` declares reads
+  the checkout (`docs/PERSONAL-DATA.md`, 「The check」).
 
 ## What the library does not hold
 

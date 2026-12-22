@@ -12,7 +12,7 @@
 |---|---|
 | `docs/` | 设计、公开 API、边界,以及个人数据规则 |
 | `src/` | Rust crate `bmo-text` 的源码,其清单位于根目录 |
-| `tests/` | crate 的测试,以及维护仓库自身结构的仓库测试 |
+| `tests/` | crate 的测试,以及保证 crate 与包的模块列表一致的仓库测试 |
 | `package/` | TypeScript 包 `bmo-text`:基于 crate 的 WebAssembly 构建的各模块、位于 `wasm/` 的构建产物及其测试 |
 | `cases/` | crate 与包都必须满足的用例,每个模块一个文件 |
 

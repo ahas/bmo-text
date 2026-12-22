@@ -23,8 +23,8 @@ depend on it directly.
   every public item, `docs/boundary.md` what the library exposes and calls. Read the one covering
   a change first. A change that would make it wrong repairs the document first, stating what is true now, and the code is then written to match.
 - **The library depends on nothing `bmo-*`.** Both manifests name registry dependencies only; the
-  repository test fails on any other. What differs per consumer (words a reader sees, a part's English
-  policy, a glossary's path) is passed in by the consumer, with a safe default here.
+  testbed's `dependencies` check fails on any other. What differs per consumer (words a reader sees, a
+  part's English policy, a glossary's path) is passed in by the consumer, with a safe default here.
 - **Tests live in `tests/`:** `tests/` for the crate, `package/tests/` for the package. No test module sits
   beside runtime code.
 - **English only** in code, comments, strings, tests and documents, and in commit messages. A message the

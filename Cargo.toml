@@ -28,7 +28,6 @@ wasm = ["dep:js-sys", "dep:serde_json", "dep:wasm-bindgen"]
 
 [dev-dependencies]
 serde_json = "1.0.154"
-toml = { version = "0.8.23", default-features = false, features = ["parse"] }
 
 [[test]]
 name = "main"

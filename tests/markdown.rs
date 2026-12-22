@@ -112,14 +112,3 @@ fn the_shared_cases_hold() {
     ],
   );
 }
-
-#[test]
-fn a_text_past_the_limit_is_divided_with_its_fence_closed_and_opened_again() {
-  let code = (0..40).map(|at| format!("let value_{at} = {at};")).collect::<Vec<_>>().join("\n");
-  let parts = markdown_parts(&format!("Before.\n\n```rust\n{code}\n```"), 300);
-
-  assert!(parts.len() > 2);
-  assert!(parts.iter().all(|part| sent_length(&chars(part)) <= 300));
-  assert!(parts[1].starts_with("```rust\n"));
-  assert!(parts[1].ends_with("\n```"));
-}

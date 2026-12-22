@@ -15,7 +15,7 @@ named `chars`, and spaces and trims follow JavaScript, so both give one answer f
 |---|---|
 | `docs/` | The design, the public API, the boundary, and the personal-data rule |
 | `src/` | The sources of the Rust crate `bmo-text`, whose manifest stands at the root |
-| `tests/` | The crate's tests, and the repository test that holds the repository's own shape |
+| `tests/` | The crate's tests, and the repository test that holds the crate and the package to one list of modules |
 | `package/` | The TypeScript package `bmo-text`: its modules over the crate's WebAssembly build, the build in `wasm/`, and its tests |
 | `cases/` | The cases both the crate and the package are held to, one file per module |
 

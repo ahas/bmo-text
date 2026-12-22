@@ -1,6 +1,4 @@
 {
-  "package/tests/answer-cap.test.ts": 9,
-  "package/tests/markdown.test.ts": 4,
   "src/answer_language.rs": 1,
   "src/english.rs": 1,
   "src/web_address.rs": 1,

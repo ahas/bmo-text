@@ -343,7 +343,7 @@ rest) turned into the markdown they stand for.
   unit, ceiling and what is kept, left and said, and values to cut with what they become; its entries of a
   repeated Hangul syllable tell a count of characters from a count of bytes.
 - **`korean-ledger.json`** at the root counts, per code file, the lines holding Korean the code inherently
-  reads; the repository test and the testbed's `korean` check hold every file to it.
+  reads; the testbed's `korean` check holds every file to it.
 
 ## Version numbers
 

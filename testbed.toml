@@ -11,9 +11,11 @@ languages = ["cargo", "bun"]
 setup = ["bun install --frozen-lockfile --cwd package"]
 
 [check]
-# Korean in the code, the README's folder table and the dependencies the manifests name. The ledger counts
-# the files whose code inherently reads Korean (docs/design.md, 「Korean」).
-quick = ["korean", "layout", "dependencies", "cargo-profile", "shared-versions"]
+# Korean in the code, the README's folder table, the dependencies the manifests name and personal data. The
+# ledger counts the files whose code inherently reads Korean (docs/design.md, 「Korean」).
+quick = ["korean", "layout", "dependencies", "cargo-profile", "shared-versions", "personal-data"]
+# The maintainer's address is the one email the repository holds (docs/PERSONAL-DATA.md).
+personal_data_allowed = ["dev@ahas.io"]
 korean_ledger = "korean-ledger.json"
 # A base library stands on registry crates and packages alone.
 base_libraries = []

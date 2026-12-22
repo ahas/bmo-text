@@ -23,14 +23,12 @@ fixtures or commit messages, and no example in them is a real value.
 ## The values the owner allows
 
 Two values stand in this repository because they name its owner and maintainer: `ahas`, and the email
-address `dev@ahas.io`. The check admits them and no other personal value.
+address `dev@ahas.io`. No other personal value is allowed.
 
 ## The check
 
-The repository test reads every file of the checkout and fails where it finds an email address, a home
-path, a phone number, a token or a private address. It reports the file, the line and the kind, never the
-value it found. The WebAssembly build's encoded bytes are not scanned: they are generated, and a long run
-of encoded bytes is no one's writing.
+The testbed's `personal-data` quick check, which `testbed.toml` declares, reads the checkout and fails where
+it finds personal data in a form it knows. `testbed.toml` names the address it admits. The testbed's own
+documents state the forms it finds.
 
-The repository holds no list of the words that name a person or a company. The check finds the forms
-above; a writer follows the rule itself.
+The repository holds no list of the words that name a person or a company; a writer follows the rule itself.
