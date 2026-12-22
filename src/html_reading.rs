@@ -1,12 +1,10 @@
-//! An HTML file read for what it says, the twin of the package's `html-reading`, so a document can be written
-//! out of it. A page handed over as a file is often mostly pictures written into it as data addresses, which a
+//! An HTML file read for what it says, so a document can be written out of it. A page handed over as a file is often mostly pictures written into it as data addresses, which a
 //! reader could never open whole, so the reading keeps the words in their order and takes every such picture
 //! out as a file of its own, named where it stood.
 //!
 //! The reading is structural and nothing more: headings keep their level as markdown headings, a list item is a
 //! dash, every block starts a line, and scripts and styles are not words. It does not run the page. It is read
-//! with lol-html, the streaming rewriter the package's runtime reads with, so both see the same elements, end
-//! tags and text.
+//! with lol-html, a streaming rewriter.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -86,7 +84,7 @@ static DATA_PICTURE: LazyLock<Regex> = LazyLock::new(|| {
 static SPACES: LazyLock<Regex> =
   LazyLock::new(|| Regex::new(&format!("[{SPACE}]+")).expect("a run of space"));
 
-// Base64 as the package's runtime reads it: either alphabet, padding or none, and the bits a short end leaves
+// Base64 as Bun reads it: either alphabet, padding or none, and the bits a short end leaves
 // over kept rather than refused.
 const LENIENT: GeneralPurpose = GeneralPurpose::new(
   &STANDARD,
@@ -107,7 +105,7 @@ fn extension(media_type: &str) -> String {
   }
 }
 
-// A base64 payload's bytes as the package's runtime decodes them: read up to the first padding mark, the
+// A base64 payload's bytes as Bun decodes them: read up to the first padding mark, the
 // characters of neither alphabet passed over, and a last lone character dropped.
 fn base64_bytes(payload: &str) -> Vec<u8> {
   let mut kept: String = payload
@@ -128,7 +126,7 @@ fn base64_bytes(payload: &str) -> Vec<u8> {
   LENIENT.decode(kept).unwrap_or_default()
 }
 
-// What the package's decoding of a text and its spaces gives: the entities read, every run of JavaScript's white
+// A text decoded and its spaces settled: the entities read, every run of JavaScript's white
 // space one space, the ends trimmed.
 fn words(raw: &str) -> String {
   js::trim(&SPACES.replace_all(&htmlize::unescape(raw), " ")).to_owned()

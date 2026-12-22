@@ -1,4 +1,4 @@
-//! How a text is read for a translator, the twin of the package's `translation-parts`: the parts it is cut
+//! How a text is read for a translator: the parts it is cut
 //! into and joined back from. Which language it is written in is `answer_language`'s reading.
 
 use crate::js::units;
@@ -10,7 +10,7 @@ fn estimated_tokens(text: &str) -> usize {
   let ascii = text.chars().filter(char::is_ascii).count();
   let other = units(text) - ascii;
 
-  // The package's arithmetic, in the same doubles.
+  // The arithmetic is done in doubles, as JavaScript does it.
   #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
   let tokens = (other as f64 * 0.8 + ascii as f64 * 0.3).ceil() as usize;
 

@@ -1,10 +1,10 @@
-//! Markdown and text as a chat room reads them, one twin of the `bmo-text` package: the markdown read
+//! Markdown and text as a chat room reads them, the readings the `bmo-text` package is built from: the markdown read
 //! line for line into Telegram's HTML and plain text, the structure check every markup is read by, the
 //! fold, the division into messages, the dash net under the writing rules, the test of whether a text is
 //! English, the net of the terms a glossary bans, the answer ceiling, the structure of a markdown document,
 //! the parts a translator is given, a search finding's structure lines and an HTML page read into lines.
-//! Every length here is counted as the package and Telegram count it, in UTF-16 units, unless its name says
-//! `chars`, and every space and trim is JavaScript's, so an input comes out the same on either side.
+//! Every length here is counted as JavaScript and Telegram count it, in UTF-16 units, unless its name says
+//! `chars`, and every space and trim is JavaScript's.
 
 pub mod answer_cap;
 pub mod answer_language;

@@ -1,11 +1,11 @@
-//! The structure of a markdown text, read off its source, the twin of the package's `markdown-structure`: its
+//! The structure of a markdown text, read off its source: its
 //! headings, and where it may be cut. A table of contents, the marks stamped on drawn headings, the parts a
 //! translator is given and the count that tells a translation that kept its structure all read the headings
 //! here, so a heading is one thing to all of them.
 //!
 //! Only ATX headings count, a line of one to six `#`. A line inside a fenced code block is code, whatever it
-//! starts with, and no text is cut inside one. The regular expressions are the package's, with JavaScript's
-//! classes spelled out, and those that look around or refer back are run by a backtracking engine as
+//! starts with, and no text is cut inside one. The regular expressions spell out JavaScript's classes,
+//! and those that look around or refer back are run by a backtracking engine as
 //! JavaScript runs them.
 
 use std::collections::{HashMap, HashSet};

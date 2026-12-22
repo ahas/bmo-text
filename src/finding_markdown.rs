@@ -1,7 +1,6 @@
-//! A search finding's structure lines, turned into the markdown they stand for, the twin of the package's
-//! `finding-markdown`. The marks it leaves (a heading per part, a heading per name) are what every reader of
-//! a finding counts on standing in the same places. The regular expressions are the package's, with
-//! JavaScript's classes spelled out, and those that look around or refer back are run by a backtracking engine
+//! A search finding's structure lines, turned into the markdown they stand for. The marks it leaves (a heading per part, a heading per name) are what every reader of
+//! a finding counts on standing in the same places. The regular expressions spell out
+//! JavaScript's classes, and those that look around or refer back are run by a backtracking engine
 //! as JavaScript runs them.
 
 use std::collections::HashMap;

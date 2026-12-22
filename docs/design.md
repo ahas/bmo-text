@@ -57,7 +57,8 @@ and depends on no repository.
   sets, which the build is kept well under.
 - **The build's tools** are the Rust target `wasm32-unknown-unknown`, the `wasm-bindgen` command at the
   version the crate's `wasm-bindgen` dependency is locked to, and Binaryen's `wasm-opt` from the package's
-  development dependencies. The crate is compiled with its `wasm` feature, under its `wasm` profile, which optimises for size.
+  development dependencies. The crate is compiled with its `wasm` feature, under
+  its `wasm` profile, which optimises for size.
 
 ## The twins
 

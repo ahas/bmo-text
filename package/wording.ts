@@ -70,20 +70,21 @@ export function addBannedTerms(text: string, entries: readonly BannedTerm[]): { 
   return { text: done.text, added: done.added.map((at) => entries[at]!) };
 }
 
+// The binding's hits, each given the path read and the caller's own term.
+function hitsOf(path: string, banned: readonly BannedTerm[], hits: { line: number; text: string; term: number }[]): WordingHit[] {
+  return hits.map((hit) => ({ path, line: hit.line, text: hit.text, term: banned[hit.term]! }));
+}
+
 // Every use of a banned term in the given text, on the lines of the term's own language.
 export function findBanned(path: string, text: string, banned: readonly BannedTerm[]): WordingHit[] {
-  const hits: { line: number; text: string; term: number }[] = binding.findBanned(text, JSON.stringify(banned));
-
-  return hits.map((hit) => ({ path, line: hit.line, text: hit.text, term: banned[hit.term]! }));
+  return hitsOf(path, banned, binding.findBanned(text, JSON.stringify(banned)));
 }
 
 // Every use of a banned term in a text being written, a line at a time as `findBanned` reads it, outside the
 // spans the text quotes in: a wrong form named in backticks or quotation marks passes. Each hit carries its line
 // as written.
 export function swapsIn(path: string, text: string, banned: readonly BannedTerm[]): WordingHit[] {
-  const hits: { line: number; text: string; term: number }[] = binding.swapsIn(text, JSON.stringify(banned));
-
-  return hits.map((hit) => ({ path, line: hit.line, text: hit.text, term: banned[hit.term]! }));
+  return hitsOf(path, banned, binding.swapsIn(text, JSON.stringify(banned)));
 }
 
 // The banned terms a text being written uses outside its quoted spans, each once and in the

@@ -46,6 +46,13 @@ fn terms_of(value: &Value) -> Vec<BannedTerm> {
   value.as_array().expect("a list of terms").iter().map(term_of).collect()
 }
 
+// The package's hit carries the path the text was read from, which the caller passes it.
+fn hits_json(args: &[Value], find: fn(&str, &[BannedTerm]) -> Vec<WordingHit>) -> Value {
+  let hit = |hit: &WordingHit| json!({ "path": args[0], "line": hit.line, "text": hit.text, "term": term_json(&hit.term) });
+
+  find(text(&args[1]), &terms_of(&args[2])).iter().map(hit).collect()
+}
+
 fn refused(error: String) -> Value {
   json!({ "error": error })
 }
@@ -69,17 +76,8 @@ fn the_shared_cases_hold() {
           json!({ "banned": terms_json(&glossary.banned), "allowed": allowed })
         })
       }),
-      ("findBanned", &|args| {
-        // The package's hit carries the path the text was read from, which the caller passes it.
-        let hit = |hit: &WordingHit| json!({ "path": args[0], "line": hit.line, "text": hit.text, "term": term_json(&hit.term) });
-
-        find_banned(text(&args[1]), &terms_of(&args[2])).iter().map(hit).collect()
-      }),
-      ("swapsIn", &|args| {
-        let hit = |hit: &WordingHit| json!({ "path": args[0], "line": hit.line, "text": hit.text, "term": term_json(&hit.term) });
-
-        swaps_in(text(&args[1]), &terms_of(&args[2])).iter().map(hit).collect()
-      }),
+      ("findBanned", &|args| hits_json(args, find_banned)),
+      ("swapsIn", &|args| hits_json(args, swaps_in)),
       ("bannedTermsIn", &|args| {
         terms_json(&banned_terms_in(text(&args[0]), &terms_of(&args[1])))
       }),

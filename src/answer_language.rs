@@ -1,4 +1,4 @@
-//! What language an answer is written in, the twin of the package's `answer-language`. Everything the machine
+//! What language an answer is written in. Everything the machine
 //! says to a chat session is English, so a turn says what language the room is answered in, and every answer is
 //! held to it before it goes anywhere; a translator is told which way a text goes by the same reading.
 
@@ -11,7 +11,7 @@ pub fn holds_korean(text: &str) -> bool {
   text.chars().any(hangul_syllable)
 }
 
-fn hangul_syllable(character: char) -> bool {
+pub(crate) fn hangul_syllable(character: char) -> bool {
   ('가'..='힣').contains(&character)
 }
 
@@ -23,7 +23,7 @@ pub enum TextLanguage {
 }
 
 impl TextLanguage {
-  /// The code the package writes for it, `ko` or `en`.
+  /// Its code, `ko` or `en`.
   pub fn code(self) -> &'static str {
     match self {
       Self::Ko => "ko",
@@ -33,7 +33,7 @@ impl TextLanguage {
 }
 
 // A fenced code block, closed by the same fence it opened with; a line starts and ends at any of
-// JavaScript's line terminators, as the package's multiline expression reads it.
+// JavaScript's line terminators, as its multiline expression reads it.
 static FENCED: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
   let start = r"(?:^|(?<=[\n\r\x{2028}\x{2029}]))";
 

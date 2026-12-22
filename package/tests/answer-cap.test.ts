@@ -17,13 +17,13 @@ describe("cutting a list to the ceiling", () => {
   });
 });
 
-// The cases a Rust twin of the ceiling is held to as well, so the two answer a cut in the same words.
+// The cases the crate is held to as well, read here through the build.
 type Piece = string | { text: string; times: number };
 
 const joined = (pieces: readonly Piece[]): string => pieces.map((piece) => (typeof piece === "string" ? piece : piece.text.repeat(piece.times))).join("");
 const renders = { lines, json: (kept: readonly string[]) => JSON.stringify(kept, null, 2) };
 
-describe("the cases shared with the Rust ceiling", () => {
+describe("the cases shared with the crate: answer-cap", () => {
   for (const one of cases.items as { name: string; items: Piece[]; copies?: number; limit?: number; render: "lines" | "json"; unit: string; how: string; kept: number; left: number; note: string | null }[]) {
     test(one.name, () => {
       const pieces = one.items.map((piece) => joined([piece]));

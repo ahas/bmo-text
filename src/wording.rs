@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use crate::answer_language::hangul_syllable;
 use crate::js::units;
 
 /// A span a written text names a wrong form or quotes a command or somebody's words in: inside backticks or a
@@ -168,10 +169,6 @@ pub fn read_glossary(source: &Path) -> Vec<BannedTerm> {
     .unwrap_or_default()
 }
 
-fn hangul_syllable(c: char) -> bool {
-  matches!(c, '가'..='힣')
-}
-
 // Whether the term stands on its own where it was found, rather than being the tail of a longer word:
 // a Korean term another syllable runs into from the left belongs to that other word.
 fn stands_alone(line: &str, at: usize, term: &BannedTerm) -> bool {
@@ -238,34 +235,11 @@ pub fn banned_terms_line(terms: &[BannedTerm]) -> String {
     .join("; ")
 }
 
-/// Every use of a banned term in a text, a line at a time and on the lines of the term's own language,
-/// quoted spans and all: what a file of the repository is held to.
-pub fn find_banned(text: &str, banned: &[BannedTerm]) -> Vec<WordingHit> {
+// The hits of a text, each line matched as `read` has it and carried as `written` has it.
+fn hits_in(read: &str, written: &str, banned: &[BannedTerm]) -> Vec<WordingHit> {
   let mut hits = Vec::new();
 
-  for (index, line) in text.split('\n').enumerate() {
-    let lang = line_language(line);
-
-    for term in banned.iter().filter(|term| term.lang == lang && used_in(line, term)) {
-      hits.push(WordingHit {
-        line: index + 1,
-        text: line.to_owned(),
-        term: term.clone(),
-      });
-    }
-  }
-
-  hits
-}
-
-/// Every use of a banned term in a text being written, a line at a time as `find_banned` reads it, outside the
-/// spans the text quotes in: a wrong form named in backticks or quotation marks passes. Each hit carries its
-/// line as written.
-pub fn swaps_in(text: &str, banned: &[BannedTerm]) -> Vec<WordingHit> {
-  let bare = unquoted(text);
-  let mut hits = Vec::new();
-
-  for (index, (line, written)) in bare.split('\n').zip(text.split('\n')).enumerate() {
+  for (index, (line, written)) in read.split('\n').zip(written.split('\n')).enumerate() {
     let lang = line_language(line);
 
     for term in banned.iter().filter(|term| term.lang == lang && used_in(line, term)) {
@@ -278,6 +252,19 @@ pub fn swaps_in(text: &str, banned: &[BannedTerm]) -> Vec<WordingHit> {
   }
 
   hits
+}
+
+/// Every use of a banned term in a text, a line at a time and on the lines of the term's own language,
+/// quoted spans and all: what a file of the repository is held to.
+pub fn find_banned(text: &str, banned: &[BannedTerm]) -> Vec<WordingHit> {
+  hits_in(text, text, banned)
+}
+
+/// Every use of a banned term in a text being written, a line at a time as `find_banned` reads it, outside the
+/// spans the text quotes in: a wrong form named in backticks or quotation marks passes. Each hit carries its
+/// line as written.
+pub fn swaps_in(text: &str, banned: &[BannedTerm]) -> Vec<WordingHit> {
+  hits_in(&unquoted(text), text, banned)
 }
 
 // A banned term's line in the list's own shape.

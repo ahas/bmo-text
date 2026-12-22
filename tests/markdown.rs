@@ -1,4 +1,4 @@
-//! The markdown reading held to the cases the package's is held to, its reading written in the package's
+//! The markdown reading held to its shared cases, its reading written in the package's
 //! shape: a piece of a line by its kind, a block by its kind, a fold by its parts.
 
 use crate::shared;

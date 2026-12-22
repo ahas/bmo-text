@@ -198,27 +198,17 @@ fn balanced(stretch: &[char]) -> bool {
   depth == 0
 }
 
-// A piece with its dashes replaced, and how many it replaced: each dash makes one swap.
-fn piece_without_dashes(text: &str) -> DashReading {
-  if !any_dash(text) {
-    return DashReading {
-      text: text.to_owned(),
-      found: 0,
-    };
-  }
+// Whether `at` stands in one of the stretches.
+fn within_any(stretches: &[(usize, usize)], at: usize) -> bool {
+  stretches.iter().any(|(start, end)| at >= *start && at < *end)
+}
 
-  let piece = chars(text);
-  let kept = kept_spans(&piece);
-  let in_kept = |at: usize| kept.iter().any(|(start, end)| at >= *start && at < *end);
-  let ends: Vec<usize> = (0..piece.len())
-    .filter(|at| matches!(piece[*at], '.' | '!' | '?' | '\u{3002}'))
-    .filter(|at| AFTER_SENTENCE.is_match(&js::text(&piece[at + 1..])))
-    .filter(|at| !in_kept(*at))
-    .collect();
+// The dashes of a piece that stand between words, outside what it keeps, each with the sentence it is in.
+fn prose_dashes(piece: &[char], kept: &[(usize, usize)], ends: &[usize]) -> Vec<Dash> {
   let mut dashes = vec![];
 
-  for (start, end) in dash_runs(&piece) {
-    if in_kept(start) {
+  for (start, end) in dash_runs(piece) {
+    if within_any(kept, start) {
       continue;
     }
 
@@ -249,7 +239,7 @@ fn piece_without_dashes(text: &str) -> DashReading {
       continue;
     }
 
-    let line_start = js::rfind(&piece, &['\n'], left).map_or(0, |at| at + 1);
+    let line_start = js::rfind(piece, &['\n'], left).map_or(0, |at| at + 1);
 
     if LIST_MARK.is_match(&js::text(&piece[line_start..=left])) {
       continue;
@@ -264,6 +254,11 @@ fn piece_without_dashes(text: &str) -> DashReading {
     });
   }
 
+  dashes
+}
+
+// What each dash becomes, one swap a dash.
+fn swaps_for(piece: &[char], kept: &[(usize, usize)], ends: &[usize], dashes: Vec<Dash>) -> Vec<Swap> {
   let mut swaps = vec![];
   let mut prose = vec![];
 
@@ -281,7 +276,7 @@ fn piece_without_dashes(text: &str) -> DashReading {
         text: "~".to_owned(),
       });
     } else if pause(before) {
-      swaps.push(swap_at(&piece, &dash, "", ""));
+      swaps.push(swap_at(piece, &dash, "", ""));
     } else if opener(before) {
       swaps.push(Swap {
         from: dash.left + 1,
@@ -312,16 +307,16 @@ fn piece_without_dashes(text: &str) -> DashReading {
           text: if bracketed { ")" } else { "" }.to_owned(),
         }
       } else {
-        swap_at(&piece, next, if bracketed { ")" } else { "," }, "")
+        swap_at(piece, next, if bracketed { ")" } else { "," }, "")
       };
 
-      swaps.push(if bracketed { swap_at(&piece, dash, "", "(") } else { swap_at(&piece, dash, ",", "") });
+      swaps.push(if bracketed { swap_at(piece, dash, "", "(") } else { swap_at(piece, dash, ",", "") });
       swaps.push(closing);
       at += 2;
       continue;
     }
 
-    let line_start = js::rfind(&piece, &['\n'], dash.start).map_or(0, |at| at + 1);
+    let line_start = js::rfind(piece, &['\n'], dash.start).map_or(0, |at| at + 1);
     let label = LABEL
       .find(&js::text(&piece[line_start..]))
       .map(|found| found.as_str().chars().count() - 1);
@@ -329,16 +324,21 @@ fn piece_without_dashes(text: &str) -> DashReading {
       .max(label.map_or(0, |label| line_start + label));
     let colon_before = (opening..dash.start).any(|at| {
       piece[at] == ':'
-        && !in_kept(at)
+        && !within_any(kept, at)
         && !(at > 0 && is_digit(piece.get(at - 1)) && is_digit(piece.get(at + 1)))
     }) || swaps
       .iter()
       .any(|swap| swap.text.starts_with(':') && swap.from >= opening && swap.from < dash.start);
 
-    swaps.push(swap_at(&piece, dash, if colon_before { "," } else { ":" }, ""));
+    swaps.push(swap_at(piece, dash, if colon_before { "," } else { ":" }, ""));
     at += 1;
   }
 
+  swaps
+}
+
+// The piece with its swaps made, and how many there were.
+fn rewritten(piece: &[char], mut swaps: Vec<Swap>) -> DashReading {
   swaps.sort_by_key(|swap| swap.from);
 
   let found = swaps.len();
@@ -355,6 +355,27 @@ fn piece_without_dashes(text: &str) -> DashReading {
     text: written + &js::text(&piece[from.min(piece.len())..]),
     found,
   }
+}
+
+// A piece with its dashes replaced, and how many it replaced: each dash makes one swap.
+fn piece_without_dashes(text: &str) -> DashReading {
+  if !any_dash(text) {
+    return DashReading {
+      text: text.to_owned(),
+      found: 0,
+    };
+  }
+
+  let piece = chars(text);
+  let kept = kept_spans(&piece);
+  let ends: Vec<usize> = (0..piece.len())
+    .filter(|at| matches!(piece[*at], '.' | '!' | '?' | '\u{3002}'))
+    .filter(|at| AFTER_SENTENCE.is_match(&js::text(&piece[at + 1..])))
+    .filter(|at| !within_any(&kept, *at))
+    .collect();
+  let dashes = prose_dashes(&piece, &kept, &ends);
+
+  rewritten(&piece, swaps_for(&piece, &kept, &ends, dashes))
 }
 
 /// A text read for its dashes: the text with every dash left between words replaced, and how many there were.

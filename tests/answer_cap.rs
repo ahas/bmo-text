@@ -1,4 +1,4 @@
-//! The answer ceiling held to the cases the package's is held to, in `cases/answer-cap.json`: a piece of
+//! The answer ceiling held to its shared cases, in `cases/answer-cap.json`: a piece of
 //! text is a string or a text and how many times it repeats, and a case's items are its pieces taken
 //! `copies` times over.
 

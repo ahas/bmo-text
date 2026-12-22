@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use crate::answer_language::hangul_syllable;
 use crate::js::units;
 
 /// The test of whether a text is written in English, as one part's policy declares it: the set-aside words
@@ -38,7 +39,7 @@ impl EnglishTest {
   /// Latin letters, and fewer Hangul syllables than one to every so many of them.
   pub fn passes(&self, text: &str) -> bool {
     let prose = self.set_aside.replace_all(text, "");
-    let hangul = prose.chars().filter(|character| ('가'..='힣').contains(character)).count();
+    let hangul = prose.chars().filter(|character| hangul_syllable(*character)).count();
 
     if self.latin_per_hangul == 0 {
       return hangul == 0;
@@ -82,7 +83,7 @@ pub enum LetterPlace {
 }
 
 impl LetterPlace {
-  /// The code the package writes for it: `comment`, `literal` or `code`.
+  /// Its code: `comment`, `literal` or `code`.
   pub fn code(self) -> &'static str {
     match self {
       Self::Comment => "comment",

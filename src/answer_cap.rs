@@ -1,5 +1,4 @@
-//! The ceiling every verb answers under, and the one wording for saying what was left out, the twin of the
-//! package's `answer-cap`. The wording is English, since every reader of these answers is an agent; a caller
+//! The ceiling every verb answers under, and the one wording for saying what was left out. The wording is English, since every reader of these answers is an agent; a caller
 //! names its unit as a plural noun and says how to ask for the rest as a sentence.
 //!
 //! A cut nobody is told about is the one shape this must not take: a caller reading a short answer as the
