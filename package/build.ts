@@ -51,7 +51,7 @@ function run(command: string[]): string {
 
 function build(): void {
   run([
-    "cargo", "rustc", "--lib", "--profile", "wasm", "--target", "wasm32-unknown-unknown", "--no-default-features",
+    "cargo", "rustc", "--lib", "--profile", "wasm", "--target", "wasm32-unknown-unknown",
     "--features", "wasm", "--crate-type", "cdylib",
   ]);
 
