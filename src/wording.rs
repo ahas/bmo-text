@@ -280,17 +280,6 @@ pub fn swaps_in(text: &str, banned: &[BannedTerm]) -> Vec<WordingHit> {
   hits
 }
 
-/// `swaps_in` against the banned terms of the glossary in `folder`, under its conventional name. A glossary
-/// that cannot be read or does not parse is an English sentence saying so, never an empty list read as a clean
-/// text.
-pub fn text_swaps(text: &str, folder: &Path) -> Result<Vec<WordingHit>, String> {
-  let path = folder.join(WORDING_DOCUMENT);
-  let document = std::fs::read_to_string(&path)
-    .map_err(|error| format!("The glossary {} cannot be read: {error}.", path.display()))?;
-
-  Ok(swaps_in(text, &parse_glossary(&document)?))
-}
-
 // A banned term's line in the list's own shape.
 fn banned_line(term: &BannedTerm) -> String {
   let when = term.when.as_ref().map(|when| format!(" — {when}")).unwrap_or_default();

@@ -1,8 +1,8 @@
 # Public API
 
-Everything a consumer may use, project by project and module by module, and the tools of the MCP server,
-fixed at the release the commit is tagged with (「Version numbers」). An item not named here is internal and
-may change in any version. Both sides carry the same modules (`docs/design.md`, 「The twins」), the crate's
+Everything a consumer may use, project by project and module by module, fixed at the
+release the commit is tagged with (「Version numbers」). An item not named here is internal and may change in any
+version. Both sides carry the same modules (`docs/design.md`, 「The twins」), the crate's
 `js` apart, and a module gives one answer for one input on either side. Lengths are UTF-16 units and spaces are
 JavaScript's white space; a length named `chars` counts code points. An item one side carries and the other
 does not is marked as such.
@@ -94,11 +94,6 @@ fields. Where an entry calls a module "the package's", the package's entry says 
 
 - **`read_html`**, **`HtmlReading`** and **`HtmlPicture`** are the package's `html-reading`; a picture's media
   type is its `media_type`.
-- **`read_html_page`** and **`HtmlPage`** are the crate's own: a page's `title` and as many of its `lines`,
-  from the index the caller names, as fit under `answer_cap`'s `MAX_ANSWER_CHARS` joined a line apart, and
-  whether `more` are left after them. A line over the ceiling on its own is given alone, cut at the ceiling,
-  so every page moves the reading on. The pictures are named after the stem given, as `read_html` names
-  them.
 
 ### `js`
 
@@ -154,13 +149,6 @@ The markdown an agent writes, read line for line into Telegram's HTML and plain 
   **`markdown_sections`**, **`halve_text`**, **`MarkdownStructure`** and **`markdown_structure`** are the
   package's `markdown-structure`; **`Halved`** is what `halve_text` answers, the two halves and the joint.
 
-### `mcp`
-
-The crate's own, compiled only with the `mcp` feature: the MCP server the binary starts (「The MCP server
-`bmo-text mcp`」). **`serve_stdio`** answers MCP over the process's standard input and output until the other
-side closes them; **`TextTools`** is the server, whose tools are no API of their own beyond what that section
-states; **`VERSION`** is the version the server names itself at (「Version numbers」).
-
 ### `translation_parts`
 
 - **`TRANSLATION_PART_TOKENS`**, **`translation_parts`** and **`shown_part`** are the package's
@@ -206,8 +194,6 @@ the word's own sense (`<language> · <term> · <phrase> — <why>`) and allowed 
   term inside a phrase of its own sense passing.
 - **`swaps_in`** finds the same uses outside the spans a text quotes in (`QUOTED_SPAN`): what a text being
   written is held to, each hit carrying its line as written.
-- **`text_swaps`** is the crate's own: `swaps_in` against the banned terms of the document in a folder the
-  caller names, with an English sentence for a document that cannot be read or does not parse.
 - **`QUOTED_SPAN`** is the span a text quotes in: backticks or a pair of quotation marks on one line.
   **`banned_terms_in`** gives the banned terms a text uses outside such spans, each once and in the glossary's
   order; **`banned_terms_line`** writes them beside what to write instead.
@@ -345,42 +331,8 @@ rest) turned into the markdown they stand for.
 - **`checkWording`** and **`WordingReport`** are the crate's `check_wording` and `WordingReport`, a hit
   carrying its path itself; an error the reading function throws is thrown on.
 - A term the package gives back, alone or in a hit, is the caller's own object from the list it passed.
-- The crate's `QUOTED_SPAN`, its `FileHit`, its `text_swaps` and its `parse_glossary` of the banned terms
-  alone are the crate's.
-
-## The MCP server `bmo-text mcp`
-
-The crate's binary `bmo-text`, run as `bmo-text mcp`, answers MCP over its standard input and output for the
-harness that started it (`docs/design.md`, 「The MCP server」). It is installed with `cargo install --path .`
-from the repository's root. It serves tools alone, seven of them, each a thin call of the crate function
-named; an input field marked optional may be left out or `null`. A tool's answer is its structured output, the
-same JSON written once more as its text; a tool that cannot answer gives an error result of one English
-sentence.
-
-- **`text_dashes`** calls `dashes::read_dashes`. In: `text`, and optional `replace` and `wrapped`, both false
-  by default. Out: `text`, the text with its dashes replaced where `replace` is true and as given otherwise,
-  and `found`, how many dashes between words it holds.
-- **`text_language`** calls `answer_language::text_language`. In: `text`. Out: `language`, `ko` or `en`.
-- **`text_markdown_structure`** calls `markdown_structure::markdown_structure`. In: `markdown`. Out:
-  `headings`, each its `depth`, `text`, `slug` and `line`, and `sections`, the text cut at each heading.
-- **`text_html_reading`** calls `html_reading::read_html_page`, the pictures named after `picture`. In: `html`,
-  and optional `from`, the index of the first line asked for, nought by default. Out: `title` or `null`,
-  `lines`, and `more`, whether lines are left after them; the next page is asked from `from` and the number
-  of lines given.
-- **`text_translation_parts`** calls `translation_parts::translation_parts`. In: `text`, and optional
-  `limit`, the token budget of a part, `TRANSLATION_PART_TOKENS` by default. Out: `parts`.
-- **`text_web_addresses`** calls `web_address::web_addresses_in`. In: `text`. Out: `addresses`, each address
-  as written, in order.
-- **`text_wording`** calls `wording::text_swaps`. In: `text`, and optional `folder`, the folder holding the
-  glossary document, the server's working directory by default. Out: `swaps`, each its `line`, the line's
-  `text`, the `term`, what to write `instead` and `when` the entry applies, or `null`. A glossary that cannot
-  be read or does not parse is the tool's error.
-
-## The harness plugin `bmo-text`
-
-`plugin/` is the plugin a harness installs: its manifest names it `bmo-text` at a placeholder version,
-its MCP configuration starts `bmo-text mcp` from the harness's `PATH`, and its skill `bmo-text` tells the
-harness when to call each tool.
+- The crate's `QUOTED_SPAN`, its `FileHit` and its `parse_glossary` of the banned terms alone are the
+  crate's.
 
 ## Data files
 
@@ -396,7 +348,5 @@ harness when to call each tool.
 ## Version numbers
 
 The version is the set's (bmo-chat's `docs/conventions.md`, 「Versions」): a release is the git tag
-`v<version>` on a commit, and a build reads its version off the tags when it is made, which the testbed hands
-it as `BMO_VERSION`. The MCP server names that version, or the crate's manifest version where a build was made
-without it. The crate's, the package's and the plugin's manifest versions are placeholders that never move, and
-nothing shows them as the running version.
+`v<version>` on a commit. The crate's and the package's manifest versions are placeholders that never move,
+and nothing shows them as the running version.

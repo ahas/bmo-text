@@ -14,16 +14,14 @@ Three standing principles hold for every bmo repository, this one included:
 This repository is the base library `bmo-text`: the reading and writing of markdown and text that the
 chat services, the console and the archive share. It ships one Rust crate at the root, where every reading is
 written, and one TypeScript package in `package/`, which is that crate built to WebAssembly under thin typed
-modules. The crate's binary, run as `bmo-text mcp`, is the MCP server of the `bmo-text` harness plugin in
-`plugin/`. It has no HTTP server, no deployment and no data of its own, and every bmo repository may
+modules. It has no HTTP server, no deployment and no data of its own, and every bmo repository may
 depend on it directly.
 
 ## Rules
 
 - **`docs/` is canonical.** `docs/design.md` states the shape and the boundary decisions, `docs/api.md`
-  every public item, `docs/boundary.md` what the library exposes and calls, `docs/inventory.md` what it was
-  built from. Read the one covering a change first. A change that would make it wrong repairs the document
-  first, stating what is true now, and the code is then written to match.
+  every public item, `docs/boundary.md` what the library exposes and calls. Read the one covering
+  a change first. A change that would make it wrong repairs the document first, stating what is true now, and the code is then written to match.
 - **The library depends on nothing `bmo-*`.** Both manifests name registry dependencies only; the
   repository test fails on any other. What differs per consumer (words a reader sees, a part's English
   policy, a glossary's path) is passed in by the consumer, with a safe default here.
@@ -63,6 +61,5 @@ on it; a review service may assist. A merge moves no version (`docs/conventions.
   the crate, `bun run build` first: the package's tests fail on a WebAssembly build older than the crate.
 - `testbed.toml` declares the quick checks and the setup for the testbed, which checks and tests the crate
   as the root project and the package by its `check` script.
-- The version is the set's, read off the git tag when a build is made: the testbed hands it to the build as
-  `BMO_VERSION`, and the MCP server names it (bmo-chat's `docs/conventions.md`, 「Versions」). The crate's,
-  the package's and the plugin's manifest versions are placeholders that never move.
+- The version is the set's, the git tag of a release (bmo-chat's `docs/conventions.md`, 「Versions」). The
+  crate's and the package's manifest versions are placeholders that never move.
