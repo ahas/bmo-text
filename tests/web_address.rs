@@ -63,12 +63,13 @@ fn the_shared_cases_hold() {
 
 #[test]
 fn a_halfwidth_letter_ends_an_address_only_in_a_reading_that_counts_it() {
-  let said = "see https://example.org/aﾡ\u{2014}b now";
   let halfwidth = 'ﾡ'..='ￜ';
+  let letter = *halfwidth.start();
+  let said = &format!("see https://example.org/a{letter}\u{2014}b now");
   let counting = AddressReading::new(&[halfwidth]);
   let urls = |found: Vec<FoundAddress>| found.into_iter().map(|one| one.url).collect::<Vec<_>>();
 
-  assert_eq!(urls(web_addresses_in(said)), ["https://example.org/aﾡ\u{2014}b"]);
+  assert_eq!(urls(web_addresses_in(said)), [format!("https://example.org/a{letter}\u{2014}b")]);
   assert_eq!(urls(counting.web_addresses_in(said)), ["https://example.org/a"]);
   // The dash is the address's in the one reading and the sentence's in the other.
   assert_eq!(read_dashes(said, false).found, 0);

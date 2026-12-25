@@ -258,18 +258,17 @@ pub fn foreign(text: &str) -> bool {
 // Whether a letter is one of the Latin script's: the basic letters, the Latin-1 and extended blocks, the phonetic
 // and modifier letters written beside them, and the Latin ligatures.
 fn latin(letter: char) -> bool {
-  matches!(
-    letter,
-    'a'..='z'
-      | 'A'..='Z'
-      | '\u{AA}'
-      | '\u{B5}'
-      | '\u{BA}'
-      | '\u{C0}'..='\u{2FF}'
-      | '\u{1D00}'..='\u{1DBF}'
-      | '\u{1E00}'..='\u{1EFF}'
-      | '\u{2C60}'..='\u{2C7F}'
-      | '\u{A720}'..='\u{A7FF}'
-      | '\u{FB00}'..='\u{FB06}'
-  )
+  letter.is_ascii_alphabetic()
+    || matches!(
+      u32::from(letter),
+      0xAA
+        | 0xB5
+        | 0xBA
+        | 0xC0..=0x2FF
+        | 0x1D00..=0x1DBF
+        | 0x1E00..=0x1EFF
+        | 0x2C60..=0x2C7F
+        | 0xA720..=0xA7FF
+        | 0xFB00..=0xFB06
+    )
 }

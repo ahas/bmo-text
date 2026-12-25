@@ -2,6 +2,7 @@
   "src/answer_language.rs": 1,
   "src/web_address.rs": 1,
   "src/wording.rs": 2,
-  "tests/english.rs": 1,
-  "tests/js.rs": 1
+  "tests/english.rs": 2,
+  "tests/js.rs": 1,
+  "tests/web_address.rs": 1
 }
