@@ -85,6 +85,12 @@ fn optional(markup: Option<String>) -> Value {
   markup.map_or(Value::Null, Value::from)
 }
 
+fn reading(value: Option<&Value>) -> Reading {
+  Reading {
+    person_addresses: value.is_some_and(|value| value["personAddresses"] == true),
+  }
+}
+
 #[test]
 fn the_shared_cases_hold() {
   shared::hold_all(
@@ -95,7 +101,7 @@ fn the_shared_cases_hold() {
       ("renderInline", &|args| Value::from(render_inline(&line_of(&args[0])))),
       ("plainInline", &|args| Value::from(plain_inline(&line_of(&args[0])))),
       ("convertMarkdown", &|args| {
-        let converted = convert_markdown(text(&args[0]));
+        let converted = convert_markdown_with(text(&args[0]), reading(args.get(1)));
 
         json!({ "markup": converted.markup, "plain": converted.plain, "formatted": converted.formatted })
       }),
@@ -107,7 +113,7 @@ fn the_shared_cases_hold() {
       ("markdownParts", &|args| {
         let limit = usize::try_from(args[1].as_u64().expect("a limit")).expect("a limit");
 
-        Value::from(markdown_parts(text(&args[0]), limit))
+        Value::from(markdown_parts_with(text(&args[0]), limit, reading(args.get(2))))
       }),
     ],
   );

@@ -48,7 +48,7 @@ export function checkWording(paths: string[], read: Function, glossary: string):
 
 export function codeMarkup(converted: string): string | undefined;
 
-export function convertMarkdown(source: string): any;
+export function convertMarkdown(source: string, person_addresses: boolean): any;
 
 export function englishFindingWords(): any;
 
@@ -101,7 +101,7 @@ export function markdownHeadings(source: string): any;
 
 export function markdownLinkAt(text: string, at: number): any;
 
-export function markdownParts(text: string, limit: number): string[];
+export function markdownParts(text: string, limit: number, person_addresses: boolean): string[];
 
 export function markdownSections(source: string): string[];
 
@@ -180,7 +180,7 @@ export interface InitOutput {
     readonly capValue: (a: number, b: number, c: number, d: number) => [number, number];
     readonly checkWording: (a: number, b: number, c: any, d: number, e: number) => [number, number, number];
     readonly codeMarkup: (a: number, b: number) => [number, number, number, number];
-    readonly convertMarkdown: (a: number, b: number) => any;
+    readonly convertMarkdown: (a: number, b: number, c: number) => any;
     readonly englishFindingWords: () => any;
     readonly englishtest_new: (a: number, b: number, c: number) => [number, number, number];
     readonly englishtest_passes: (a: number, b: number, c: number) => number;
@@ -207,7 +207,7 @@ export interface InitOutput {
     readonly longTextLength: () => number;
     readonly markdownHeadings: (a: number, b: number) => any;
     readonly markdownLinkAt: (a: number, b: number, c: number) => any;
-    readonly markdownParts: (a: number, b: number, c: number) => [number, number];
+    readonly markdownParts: (a: number, b: number, c: number, d: number) => [number, number];
     readonly markdownSections: (a: number, b: number) => [number, number];
     readonly markdownStructure: (a: number, b: number) => any;
     readonly markupFault: (a: number, b: number) => any;

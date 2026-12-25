@@ -21,10 +21,19 @@ use render::{plain_blocks, render_blocks};
 use crate::format::escape_html;
 
 pub use blocks::parse_markdown;
-pub use division::{markdown_parts, sent_length};
-pub use fold::{code_markup, fold_blocks, folded_markup};
+pub use blocks::parse_markdown_with;
+pub use division::{markdown_parts, markdown_parts_with, sent_length};
+pub use fold::{code_markup, fold_blocks, folded_markup, long_enough_to_fold};
 pub use inline::parse_inline;
+pub use inline::parse_inline_with;
 pub use render::{plain_inline, render_inline};
+
+/// What a consumer's reading takes beyond the default. A person's own address, `tg://user?id=` and their
+/// number, is a link only where `person_addresses` says so.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Reading {
+  pub person_addresses: bool,
+}
 
 /// What a formatting pair makes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,7 +106,11 @@ pub struct Fold {
 }
 
 pub fn convert_markdown(source: &str) -> Converted {
-  let mut document = parse_markdown(source);
+  convert_markdown_with(source, Reading::default())
+}
+
+pub fn convert_markdown_with(source: &str, reading: Reading) -> Converted {
+  let mut document = parse_markdown_with(source, reading);
 
   limit_bold(&mut document);
 

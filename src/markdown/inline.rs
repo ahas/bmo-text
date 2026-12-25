@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::{Inline, Pair, Span};
-use crate::format::is_linkable;
+use super::{Inline, Pair, Reading, Span};
+use crate::format::{is_linkable, is_person_address};
 use crate::js::{self, SPACE, chars, is_space};
 use crate::web_address::{bare_address_at, glued_after_address, markdown_link_at};
 
@@ -135,7 +135,15 @@ pub(super) fn push_all(nodes: &mut Vec<Inline>, more: Vec<Inline>) {
 
 /// One line of markdown as inline nodes; nothing crosses a line break. `spans`, where given, collects where
 /// each construct of the line stood.
-pub fn parse_inline(text: &[char], mut spans: Option<&mut Vec<Span>>) -> Vec<Inline> {
+pub fn parse_inline(text: &[char], spans: Option<&mut Vec<Span>>) -> Vec<Inline> {
+  parse_inline_with(text, spans, Reading::default())
+}
+
+pub fn parse_inline_with(
+  text: &[char],
+  mut spans: Option<&mut Vec<Span>>,
+  reading: Reading,
+) -> Vec<Inline> {
   let mut nodes = vec![];
   let mut index = 0;
   let mut stood = |start: usize, end: usize, literal: bool| {
@@ -188,11 +196,11 @@ pub fn parse_inline(text: &[char], mut spans: Option<&mut Vec<Span>>) -> Vec<Inl
       let label = if image {
         vec![Inline::Text(found.label.clone())]
       } else {
-        parse_inline(&chars(&found.label), None)
+        parse_inline_with(&chars(&found.label), None, reading)
       };
       let shown = if label.is_empty() { vec![Inline::Text(found.url.clone())] } else { label };
 
-      if is_linkable(&found.url) {
+      if is_linkable(&found.url) || (reading.person_addresses && is_person_address(&found.url)) {
         nodes.push(Inline::Link(found.url.clone(), shown));
       } else {
         push_all(&mut nodes, shown);
@@ -234,7 +242,7 @@ pub fn parse_inline(text: &[char], mut spans: Option<&mut Vec<Span>>) -> Vec<Inl
       let length = marker.chars().count();
 
       if let Some(close) = pair_close(text, index, marker) {
-        nodes.push(Inline::Pair(*pair, parse_inline(&text[index + length..close], None)));
+        nodes.push(Inline::Pair(*pair, parse_inline_with(&text[index + length..close], None, reading)));
         stood(index, close + length, false);
         index = close + length;
         continue;

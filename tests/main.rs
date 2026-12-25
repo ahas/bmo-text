@@ -13,6 +13,7 @@ mod html_reading;
 mod js;
 mod markdown;
 mod markdown_structure;
+mod marks;
 mod repository;
 mod translation_parts;
 mod web_address;

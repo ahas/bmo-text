@@ -16,6 +16,7 @@ pub mod html_reading;
 pub mod js;
 pub mod markdown;
 pub mod markdown_structure;
+pub mod marks;
 pub mod translation_parts;
 #[cfg(feature = "wasm")]
 #[doc(hidden)]

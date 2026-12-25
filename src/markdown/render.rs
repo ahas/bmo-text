@@ -1,7 +1,7 @@
 //! A reading written out: its markup and its plain text.
 
 use super::{Block, Inline, Pair};
-use crate::format::{escape_attribute, escape_html};
+use crate::format::{escape_attribute, escape_html, is_person_address};
 
 // A formatting or a link around a leaf, told apart from every other by the number it was met as.
 #[derive(Clone, Debug)]
@@ -118,7 +118,7 @@ pub fn plain_inline(nodes: &[Inline]) -> String {
       Inline::Link(url, children) => {
         let label = plain_inline(children);
 
-        if label == *url { label } else { format!("{label} ({url})") }
+        if label == *url || is_person_address(url) { label } else { format!("{label} ({url})") }
       }
       Inline::Pair(_, children) => plain_inline(children),
     })

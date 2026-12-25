@@ -74,10 +74,10 @@ and depends on no repository.
 - **One list of modules.** The crate and the package carry the same readings under the same names, a module
   being `snake_case` in the crate and `kebab-case` in the package: `answer_cap`, `answer_language`, `dashes`,
   `english`, `finding_markdown`, `format`, `html_reading`, `markdown`, `markdown_structure`,
-  `translation_parts`, `web_address` and `wording`. The crate's `js` is the one module apart: it is how the
-  crate counts, spaces and trims as JavaScript does, which the package has from its language, so it is the
-  mechanism of the twinning rather than a reading. The crate's `wasm` is a binding, not a reading: it hands
-  the package's arguments to the readings and gives back their answers in the package's shape.
+  `translation_parts`, `web_address` and `wording`. Two modules of the crate stand apart: `js` is how it
+  counts, spaces and trims as JavaScript does, which the package has from its language, and `marks` fills a
+  wording line's marks, which only the Rust services do. The crate's `wasm` is a binding, not a reading: it
+  hands the package's arguments to the readings and gives back their answers in the package's shape.
 - **One answer for one input.** A module gives the same answer on both sides for the same input, the
   package's answer being the crate's. Spaces, trims and character classes are JavaScript's on both sides,
   and a regular expression a caller writes is read by the crate. A text crosses into the build as UTF-8, so

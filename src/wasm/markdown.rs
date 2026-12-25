@@ -4,8 +4,9 @@ use wasm_bindgen::prelude::*;
 use super::{answer, argument, count, list, string, units_at};
 use crate::js::chars;
 use crate::markdown::{
-  Block, Converted, Document, Fold, Inline, Pair, Span, code_markup, convert_markdown, fold_blocks,
-  folded_markup, markdown_parts, parse_inline, parse_markdown, plain_inline, render_inline,
+  Block, Converted, Document, Fold, Inline, Pair, Reading, Span, code_markup, convert_markdown_with,
+  fold_blocks, folded_markup, markdown_parts_with, parse_inline, parse_markdown, plain_inline,
+  render_inline,
 };
 
 fn pair_kind(pair: Pair) -> &'static str {
@@ -150,8 +151,8 @@ pub fn plain_inline_of(nodes: &str) -> Result<String, JsError> {
 }
 
 #[wasm_bindgen(js_name = convertMarkdown)]
-pub fn convert_markdown_of(source: &str) -> JsValue {
-  let converted = convert_markdown(source);
+pub fn convert_markdown_of(source: &str, person_addresses: bool) -> JsValue {
+  let converted = convert_markdown_with(source, Reading { person_addresses });
 
   answer(&json!({
     "source": converted.source,
@@ -180,6 +181,6 @@ pub fn code_markup_of(converted: &str) -> Result<Option<String>, JsError> {
 }
 
 #[wasm_bindgen(js_name = markdownParts)]
-pub fn markdown_parts_of(text: &str, limit: f64) -> Vec<String> {
-  markdown_parts(text, count(limit))
+pub fn markdown_parts_of(text: &str, limit: f64, person_addresses: bool) -> Vec<String> {
+  markdown_parts_with(text, count(limit), Reading { person_addresses })
 }

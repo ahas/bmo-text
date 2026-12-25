@@ -84,6 +84,7 @@ fields. Where an entry calls a module "the package's", the package's entry says 
 - **`escape_html`** escapes the three characters Telegram's HTML mode reads outside a tag, the ampersand
   first; **`escape_attribute`** escapes the double quote as well.
 - **`is_linkable`** answers whether an address is one Telegram takes in a link: http or https, no space.
+- **`is_person_address`** answers whether an address is a person's own, `tg://user?id=` and their number.
 - **`visible_text`** is what a reader sees of a piece of markup: the tags taken out and the three escapes put
   back.
 - **`expandable_markup`** wraps markup already built in the expandable quote a fold is; **`expandable`**
@@ -134,6 +135,10 @@ The markdown an agent writes, read line for line into Telegram's HTML and plain 
   language, or a quote holding a document of its own; a line is its inline pieces, which are words, code spans, formatting pairs (bold,
   italic, strike, spoiler) and links.
 - **`Span`** says where a construct stood in its line, so a cut never goes through one.
+- **`Reading`** is what a consumer's reading takes beyond the default: with `person_addresses`, a markdown link
+  naming a person's address is a link, shown as its words alone in the plain text; without it the address is
+  no link and stands written after them. **`parse_inline_with`**, **`parse_markdown_with`**,
+  **`convert_markdown_with`** and **`markdown_parts_with`** read so.
 - **`parse_inline`** reads one line into its pieces, optionally collecting their spans; **`parse_markdown`**
   reads a whole source into a document.
 - **`render_inline`** and **`plain_inline`** write a line's pieces as markup and as plain text.
@@ -141,7 +146,7 @@ The markdown an agent writes, read line for line into Telegram's HTML and plain 
   plain text does not; **`convert_markdown`** makes one.
 - **`Fold`** says where a fold falls, by blocks: the opening and the closing stay open and the rest goes into
   the expandable quote. **`fold_blocks`** decides it, or none where too little would be hidden;
-  **`folded_markup`** writes the folded message; **`code_markup`** is what a send asking no gate puts up: the
+  **`long_enough_to_fold`** says whether a message is long enough that a fold helps; **`folded_markup`** writes the folded message; **`code_markup`** is what a send asking no gate puts up: the
   fold where the message is long enough, the markup where it carries formatting, and none, meaning the plain
   text, otherwise.
 - **`sent_length`** is how long a piece of markdown is to Telegram: the longer of its markup's visible text
@@ -149,6 +154,13 @@ The markdown an agent writes, read line for line into Telegram's HTML and plain 
 - **`markdown_parts`** divides a long text into consecutive messages at the pauses a reader makes, each under
   the limit the caller gives, a code block cut in two being closed and opened again with its language.
 - **`Pair`**, **`Span`** and **`sent_length`** are the crate's own.
+
+### `marks`
+
+The crate's own.
+
+- **`fill_marks`** fills a wording line's `{name}` marks from named values; a mark nothing is named for stays as
+  written, and a value is never read for marks.
 
 ### `markdown_structure`
 
@@ -313,6 +325,7 @@ rest) turned into the markdown they stand for.
   reading; **`parseInline`**, **`parseMarkdown`**, **`renderInline`**, **`plainInline`**, **`convertMarkdown`**,
   **`foldBlocks`**, **`foldedMarkup`**, **`codeMarkup`** and **`markdownParts`** its functions, a division
   taking its limit from the caller.
+- **`Reading`** is the crate's, its `personAddresses` taken by `convertMarkdown` and `markdownParts`.
 
 ### `translation-parts`
 

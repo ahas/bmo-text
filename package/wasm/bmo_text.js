@@ -225,12 +225,13 @@ export function codeMarkup(converted) {
 
 /**
  * @param {string} source
+ * @param {boolean} person_addresses
  * @returns {any}
  */
-export function convertMarkdown(source) {
+export function convertMarkdown(source, person_addresses) {
     const ptr0 = passStringToWasm0(source, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.convertMarkdown(ptr0, len0);
+    const ret = wasm.convertMarkdown(ptr0, len0, person_addresses);
     return ret;
 }
 
@@ -610,12 +611,13 @@ export function markdownLinkAt(text, at) {
 /**
  * @param {string} text
  * @param {number} limit
+ * @param {boolean} person_addresses
  * @returns {string[]}
  */
-export function markdownParts(text, limit) {
+export function markdownParts(text, limit, person_addresses) {
     const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.markdownParts(ptr0, len0, limit);
+    const ret = wasm.markdownParts(ptr0, len0, limit, person_addresses);
     var v2 = getArrayJsValueFromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v2;

@@ -104,12 +104,16 @@ pub fn folded_markup(converted: &Converted) -> Option<String> {
   Some(opened + &quoted + &closed)
 }
 
+/// Whether a message is long enough that a fold helps.
+pub fn long_enough_to_fold(converted: &Converted) -> bool {
+  units(&converted.plain) > LONG_TEXT_LENGTH || line_count(&converted.plain) > FOLD_MIN_LINES
+}
+
 /// What a send that asks no gate puts up: the code's own fold where the message is long enough for one, the
 /// converted markup where it carries formatting, and none — the plain text — otherwise. Markup the structure
 /// check refuses is never it.
 pub fn code_markup(converted: &Converted) -> Option<String> {
-  let long = units(&converted.plain) > LONG_TEXT_LENGTH || line_count(&converted.plain) > FOLD_MIN_LINES;
-  let folded = if long { folded_markup(converted) } else { None };
+  let folded = if long_enough_to_fold(converted) { folded_markup(converted) } else { None };
   let chosen = folded.or_else(|| converted.formatted.then(|| converted.markup.clone()));
 
   chosen.filter(|chosen| markup_fault(chosen).is_none())

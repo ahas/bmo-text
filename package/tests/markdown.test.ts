@@ -9,6 +9,7 @@ import {
   plainInline,
   renderInline,
 } from "../markdown";
+import type { Reading } from "../markdown";
 import cases from "../../cases/markdown.json";
 import { holdAll } from "./shared";
 
@@ -19,8 +20,8 @@ holdAll("markdown", cases, {
   parseMarkdown,
   renderInline,
   plainInline,
-  convertMarkdown: (source: string) => {
-    const { markup, plain, formatted } = convertMarkdown(source);
+  convertMarkdown: (source: string, reading?: Reading) => {
+    const { markup, plain, formatted } = convertMarkdown(source, reading);
 
     return { markup, plain, formatted };
   },

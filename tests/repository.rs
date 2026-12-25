@@ -33,10 +33,11 @@ fn module_names(folder: &str, extension: &str) -> Vec<String> {
 
 #[test]
 fn the_crate_and_the_package_carry_one_list_of_modules_each_held_to_its_cases() {
-  // The crate's `js` is how it reads as JavaScript does, which the package has from its language.
+  // The crate's `js` is how it reads as JavaScript does, which the package has from its language, and `marks`
+  // is the Rust services' alone.
   let crate_modules: Vec<String> = module_names("src", "rs")
     .into_iter()
-    .filter(|name| name != "lib" && name != "js")
+    .filter(|name| name != "lib" && name != "js" && name != "marks")
     .collect();
   let mut package_modules: Vec<String> = package_manifest()["exports"]
     .as_object()

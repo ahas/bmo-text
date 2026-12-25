@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::inline::{before, parse_inline, push_all, push_text};
-use super::{Block, Document, Inline, Line};
+use super::inline::{before, parse_inline, parse_inline_with, push_all, push_text};
+use super::{Block, Document, Inline, Line, Reading};
 use crate::js::{self, DOT, SPACE, chars};
 
 pub(super) static FENCE_OPEN: LazyLock<Regex> = LazyLock::new(|| {
@@ -73,7 +73,7 @@ fn is_table_start(lines: &[String], at: usize) -> bool {
   header.contains('|') && rule.contains('|') && TABLE_RULE.is_match(rule)
 }
 
-fn table_row(row: &str) -> Line {
+fn table_row(row: &str, reading: Reading) -> Line {
   let mut line = vec![];
 
   for (index, cell) in table_cells(row).iter().enumerate() {
@@ -81,22 +81,22 @@ fn table_row(row: &str) -> Line {
       push_text(&mut line, " \u{b7} ");
     }
 
-    push_all(&mut line, parse_inline(&chars(cell), None));
+    push_all(&mut line, parse_inline_with(&chars(cell), None, reading));
   }
 
   line
 }
 
-fn prefixed(prefix: &str, rest: &str) -> Line {
+fn prefixed(prefix: &str, rest: &str, reading: Reading) -> Line {
   let mut line = vec![Inline::Text(prefix.to_owned())];
 
-  push_all(&mut line, parse_inline(&chars(rest), None));
+  push_all(&mut line, parse_inline_with(&chars(rest), None, reading));
   line
 }
 
 // A line of text laid flat: a heading loses its marks, a bullet becomes •, a number stays as written. None
 // is a line that is no text at all: a rule, or a heading with nothing in it.
-fn flat_line(line: &str) -> Option<Line> {
+fn flat_line(line: &str, reading: Reading) -> Option<Line> {
   if RULE.is_match(line) {
     return None;
   }
@@ -104,18 +104,18 @@ fn flat_line(line: &str) -> Option<Line> {
   if let Some(heading) = HEADING.captures(line) {
     let words = heading.get(1).map_or("", |words| words.as_str());
 
-    return (!js::trim(words).is_empty()).then(|| parse_inline(&chars(words), None));
+    return (!js::trim(words).is_empty()).then(|| parse_inline_with(&chars(words), None, reading));
   }
 
   if let Some(bullet) = BULLET.captures(line) {
-    return Some(prefixed(&format!("{}\u{2022} ", &bullet[1]), &bullet[2]));
+    return Some(prefixed(&format!("{}\u{2022} ", &bullet[1]), &bullet[2], reading));
   }
 
   if let Some(numbered) = NUMBERED.captures(line) {
-    return Some(prefixed(&numbered[1], &numbered[2]));
+    return Some(prefixed(&numbered[1], &numbered[2], reading));
   }
 
-  Some(parse_inline(&chars(line), None))
+  Some(parse_inline_with(&chars(line), None, reading))
 }
 
 pub(super) fn opener_of(found: &regex::Captures<'_>) -> String {
@@ -131,7 +131,7 @@ pub(super) fn closes(line: &str, opener: &str) -> bool {
   })
 }
 
-fn parse_blocks(lines: &[String], quotes: bool) -> Document {
+fn parse_blocks(lines: &[String], quotes: bool, reading: Reading) -> Document {
   let mut document = Document::default();
   let mut current: Vec<Line> = vec![];
   // Line breaks owed before the next block: one ends the line before it, and every blank line adds one.
@@ -209,7 +209,7 @@ fn parse_blocks(lines: &[String], quotes: bool) -> Document {
         index += 1;
       }
 
-      let quoted = parse_blocks(&inner, false);
+      let quoted = parse_blocks(&inner, false, reading);
 
       if !quoted.blocks.is_empty() {
         push(&mut document, &mut pending, Block::Quote(quoted));
@@ -220,18 +220,18 @@ fn parse_blocks(lines: &[String], quotes: bool) -> Document {
     }
 
     if is_table_start(lines, index) {
-      current.push(table_row(line));
+      current.push(table_row(line, reading));
       index += 2;
 
       while index < lines.len() && lines[index].contains('|') && !js::trim(&lines[index]).is_empty() {
-        current.push(table_row(&lines[index]));
+        current.push(table_row(&lines[index], reading));
         index += 1;
       }
 
       continue;
     }
 
-    match flat_line(line) {
+    match flat_line(line, reading) {
       Some(flat) => current.push(flat),
       // A rule standing between blank lines takes one of them with it.
       None if current.is_empty() => pending = pending.saturating_sub(1),
@@ -246,7 +246,11 @@ fn parse_blocks(lines: &[String], quotes: bool) -> Document {
 }
 
 pub fn parse_markdown(source: &str) -> Document {
+  parse_markdown_with(source, Reading::default())
+}
+
+pub fn parse_markdown_with(source: &str, reading: Reading) -> Document {
   let lines: Vec<String> = source.replace("\r\n", "\n").split('\n').map(str::to_owned).collect();
 
-  parse_blocks(&lines, true)
+  parse_blocks(&lines, true, reading)
 }

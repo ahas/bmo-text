@@ -27,6 +27,14 @@ pub fn is_linkable(url: &str) -> bool {
   LINKABLE.is_match(url)
 }
 
+static PERSON: LazyLock<Regex> =
+  LazyLock::new(|| Regex::new(r"(?i)^tg://user\?id=[0-9]+$").expect("a person's address"));
+
+/// Whether an address is a person's own, which shows as their name and never as an address.
+pub fn is_person_address(url: &str) -> bool {
+  PERSON.is_match(url)
+}
+
 static TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new("<[^>]*>").expect("a tag"));
 
 /// What a reader is left with once the tags come out and the three escapes go back.

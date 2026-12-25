@@ -5,14 +5,18 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use super::blocks::{FENCE_OPEN, closes, opener_of};
-use super::convert_markdown;
 use super::inline::parse_inline;
+use super::{Reading, convert_markdown_with};
 use crate::format::visible_text;
 use crate::js::{self, chars, units, units_of, within};
 
 /// How long a piece of markdown is to Telegram: the longer of what its markup shows and its plain text.
 pub fn sent_length(source: &[char]) -> usize {
-  let converted = convert_markdown(&js::text(source));
+  sent_length_with(source, Reading::default())
+}
+
+fn sent_length_with(source: &[char], reading: Reading) -> usize {
+  let converted = convert_markdown_with(&js::text(source), reading);
 
   units(&visible_text(&converted.markup)).max(units(&converted.plain))
 }
@@ -84,10 +88,14 @@ static FENCE_RUN: LazyLock<Regex> = LazyLock::new(|| Regex::new("`{3,}|~{3,}").e
 /// at the start of the next. A part is measured as Telegram will count it once converted, and cut shorter
 /// where that is still too long.
 pub fn markdown_parts(text: &str, limit: usize) -> Vec<String> {
+  markdown_parts_with(text, limit, Reading::default())
+}
+
+pub fn markdown_parts_with(text: &str, limit: usize, reading: Reading) -> Vec<String> {
   let mut parts = vec![];
   let mut rest = chars(text);
 
-  while !rest.is_empty() && sent_length(&rest) > limit {
+  while !rest.is_empty() && sent_length_with(&rest, reading) > limit {
     let mut window = units_of(&rest).min(limit);
     let mut part;
     let mut next;
@@ -110,7 +118,7 @@ pub fn markdown_parts(text: &str, limit: usize) -> Vec<String> {
         next = [chars(&fence), vec!['\n'], next].concat();
       }
 
-      if sent_length(&part) <= limit || window <= 1 {
+      if sent_length_with(&part, reading) <= limit || window <= 1 {
         break;
       }
 

@@ -1114,6 +1114,31 @@
         "plain": "line one\ntwo",
         "formatted": true
       }
+    },
+    {
+      "name": "a person's address is no link by default",
+      "args": [
+        "# [Kim](tg://user?id=42)\n> **[Lee](tg://user?id=7)**"
+      ],
+      "answer": {
+        "markup": "Kim tg://user?id=42\n<blockquote><b>Lee tg://user?id=7</b></blockquote>",
+        "plain": "Kim tg://user?id=42\nLee tg://user?id=7",
+        "formatted": true
+      }
+    },
+    {
+      "name": "a person's address is a link where the reading takes one",
+      "args": [
+        "# [Kim](tg://user?id=42)\n> **[Lee](tg://user?id=7)**",
+        {
+          "personAddresses": true
+        }
+      ],
+      "answer": {
+        "markup": "<a href=\"tg://user?id=42\">Kim</a>\n<blockquote><b><a href=\"tg://user?id=7\">Lee</a></b></blockquote>",
+        "plain": "Kim\nLee",
+        "formatted": true
+      }
     }
   ],
   "foldBlocks": [

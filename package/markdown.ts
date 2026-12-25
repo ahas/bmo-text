@@ -36,6 +36,12 @@ export interface Converted {
   formatted: boolean;
 }
 
+// What a consumer's reading takes beyond the default: a person's own address, `tg://user?id=` and their
+// number, is a link only where `personAddresses` says so.
+export interface Reading {
+  personAddresses?: boolean;
+}
+
 // Where a construct stood in the line it was read from, in UTF-16 units: the code spans and links, which are
 // literal to the end, and the formatting pairs.
 interface InlineSpan {
@@ -68,8 +74,8 @@ export function plainInline(nodes: Inline[]): string {
   return binding.plainInline(JSON.stringify(nodes));
 }
 
-export function convertMarkdown(source: string): Converted {
-  return binding.convertMarkdown(source);
+export function convertMarkdown(source: string, reading: Reading = {}): Converted {
+  return binding.convertMarkdown(source, reading.personAddresses === true);
 }
 
 // Where a fold falls, decided on blocks: the opening and the closing stay in the open and the
@@ -107,6 +113,6 @@ export function codeMarkup(converted: Converted): string | null {
 // line break, else the last space inside the window. Each part is a whole piece of markdown: a code block cut
 // in two is closed at the end of one part and opened again, with its language, at the start of the next. The
 // parts put back together are the text, save for the fence lines a divided code block gains.
-export function markdownParts(text: string, limit: number): string[] {
-  return binding.markdownParts(text, limit);
+export function markdownParts(text: string, limit: number, reading: Reading = {}): string[] {
+  return binding.markdownParts(text, limit, reading.personAddresses === true);
 }
