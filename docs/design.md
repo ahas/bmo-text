@@ -44,10 +44,18 @@ and depends on no repository.
   caller's own objects (the items a cut keeps, the terms a glossary lists) rather than copies of them, and
   exporting the two block shapes of a drawn finding as JavaScript regular expressions.
 - **The build is carried in the package.** `package/wasm/` holds what the build made: the binding's
-  JavaScript glue and its types, the module's bytes written into a JavaScript module, and the hash of the
-  crate's sources it was made from. It is committed, so a consumer taking the package needs neither Rust nor
+  JavaScript glue and its types, the module's bytes written into a JavaScript module, the third-party crates
+  compiled into it, and the hash of the crate's sources it was made from. It is committed, so a consumer taking the package needs neither Rust nor
   the build's tools. The package's tests fail where the crate's sources no longer hash to what the build was
   made from, and `bun run build` in `package/` makes it again.
+- **The build names what it compiled in.** `package/wasm/third-party.json.gz` lists every third-party crate
+  linked into the module, those of the standard library included (the crates of its own tree under its
+  licence as one entry): name, version, licence as the manifest names it,
+  authors, addresses and every licence and notice file in full, for a consumer to write its notice from. The list
+  is what the build's `cargo` reports compiling for the target, and for the standard library what its lockfile and
+  vendored sources say `std` and `panic_abort` stand on. It is made in the same run as the module, so a changed
+  dependency changes both or fails the package's tests. It is compressed, the licence texts holding addresses of
+  people.
 - **The module is instantiated on import, synchronously.** The first module a consumer imports compiles and
   instantiates the bytes the package carries, before anything is called, so no initialisation is awaited and
   the package loads alike in Bun, in Node and in a browser bundle such as a Nuxt client's, with no bundler
@@ -57,7 +65,8 @@ and depends on no repository.
   sets, which the build is kept well under.
 - **The build's tools** are the Rust target `wasm32-unknown-unknown`, the `wasm-bindgen` command at the
   version the crate's `wasm-bindgen` dependency is locked to, and Binaryen's `wasm-opt` from the package's
-  development dependencies. The crate is compiled with its `wasm` feature, under
+  development dependencies, and the toolchain's `rust-src` component for the standard
+  library's crates. The crate is compiled with its `wasm` feature, under
   its `wasm` profile, which optimises for size.
 
 ## The twins

@@ -7,6 +7,13 @@ version. Both sides carry the same modules (`docs/design.md`, 「The twins」), 
 JavaScript's white space; a length named `chars` counts code points. An item one side carries and the other
 does not is marked as such.
 
+## The package's third-party crates
+
+`bmo-text`'s package carries `wasm/third-party.json.gz`, gzip JSON of the shape `{ "crates": [...] }`, one entry to a
+crate and version compiled into its WebAssembly (`docs/design.md`, 「One implementation」): `name`, `version`,
+`licence` (an SPDX expression or `null`), `authors` (names without addresses), `homepage` and `repository` (or
+`null`), and `texts`, each a `title` (the file's path in the crate) and its `body`.
+
 ## The Rust crate `bmo-text`
 
 A function of the package is named in `snake_case` here and a constant in `SCREAMING_SNAKE_CASE`; a
