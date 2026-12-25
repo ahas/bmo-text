@@ -1622,6 +1622,30 @@
         "가나다라 가나다라 가나다라 가나다라 가나다라 가나다라 가나다라 가나다라 가나다라 가나다라 ",
         "🙂🙂🙂"
       ]
+    },
+    {
+      "name": "a person's address counts where it is no link",
+      "args": [
+        "one two [Ada](tg://user?id=42)",
+        22
+      ],
+      "answer": [
+        "one two ",
+        "[Ada](tg://user?id=42)"
+      ]
+    },
+    {
+      "name": "a person's address does not count where it is a link",
+      "args": [
+        "one two [Ada](tg://user?id=42)",
+        22,
+        {
+          "personAddresses": true
+        }
+      ],
+      "answer": [
+        "one two [Ada](tg://user?id=42)"
+      ]
     }
   ]
 }
