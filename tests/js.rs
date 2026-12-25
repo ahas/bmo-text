@@ -47,3 +47,17 @@ fn a_run_is_found_from_either_end() {
   assert_eq!(rfind(&text, &chars("\n\n"), 3), Some(1));
   assert_eq!(find(&text, &chars("x"), 0), None);
 }
+
+#[test]
+fn a_half_is_rounded_away_from_nought_on_the_exact_value() {
+  for (value, places, written) in [
+    (0.125, 2, "0.13"),
+    (-0.125, 2, "-0.13"),
+    (1.005, 2, "1.00"),
+    (9.5, 0, "10"),
+    (99.999, 2, "100.00"),
+    (7.0, 1, "7.0"),
+  ] {
+    assert_eq!(fixed(value, places), written, "{value} at {places}");
+  }
+}

@@ -1,5 +1,6 @@
 use crate::shared;
 
+use bmo_text::dashes::{read_dashes, read_dashes_by};
 use bmo_text::js::{chars, units_of, within};
 use bmo_text::web_address::*;
 use serde_json::{Value, json};
@@ -58,4 +59,18 @@ fn the_shared_cases_hold() {
       }),
     ],
   );
+}
+
+#[test]
+fn a_halfwidth_letter_ends_an_address_only_in_a_reading_that_counts_it() {
+  let said = "see https://example.org/aﾡ\u{2014}b now";
+  let halfwidth = 'ﾡ'..='ￜ';
+  let counting = AddressReading::new(&[halfwidth]);
+  let urls = |found: Vec<FoundAddress>| found.into_iter().map(|one| one.url).collect::<Vec<_>>();
+
+  assert_eq!(urls(web_addresses_in(said)), ["https://example.org/aﾡ\u{2014}b"]);
+  assert_eq!(urls(counting.web_addresses_in(said)), ["https://example.org/a"]);
+  // The dash is the address's in the one reading and the sentence's in the other.
+  assert_eq!(read_dashes(said, false).found, 0);
+  assert_eq!(read_dashes_by(&counting, said, false).found, 1);
 }

@@ -66,3 +66,13 @@ fn the_default_is_the_strictest_test() {
   assert!(EnglishTest::default().passes("plain English"));
   assert!(!EnglishTest::default().passes("almost English 가"));
 }
+
+#[test]
+fn a_letter_outside_the_latin_script_is_foreign() {
+  for latin in ["", "plain words, 12 of them.", "d\u{e9}j\u{e0} vu \u{fb01}", "\u{2192} 100 \u{b0}"] {
+    assert!(!foreign(latin), "{latin}");
+  }
+  for other in ["\u{43f}\u{440}\u{438}", "a \u{3042} b", "\u{ff21}"] {
+    assert!(foreign(other), "{other}");
+  }
+}

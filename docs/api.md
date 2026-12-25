@@ -43,6 +43,8 @@ fields. Where an entry calls a module "the package's", the package's entry says 
   each line alone, as a chat answer is written.
 - **`read_dashes`** reads a text the same way and gives a **`DashReading`**: its `text`, the one
   `without_dashes` gives, and how many dashes it `found` and replaced, nought for a text that keeps its own.
+- **`read_dashes_by`** is `read_dashes` with the addresses a text keeps read by the caller's
+  `AddressReading` (`web_address`). The package has it not.
 
 ### `english`
 
@@ -64,6 +66,8 @@ fields. Where an entry calls a module "the package's", the package's entry says 
   whatever backslashes come before it, as a pattern written in a literal doubles its backslash and still
   names the letter. A Latin letter with a mark, a digit, a symbol, and punctuation of any script are no
   such letter, nor is a letter of no script of its own such as the micro sign.
+- **`foreign`** answers whether a text holds a letter outside the Latin script, by the Latin blocks alone: a
+  fullwidth Latin letter is outside them, and no escape is read. The package has it not.
 - **`non_english_letters`** gives each such letter of a text in the order written, placed by the stretches
   the caller's own reader of the code language marks. **`NonEnglishLetter`** is one: its `start` and `end`,
   covering the letter or the whole escape naming it, the `letter`, whether it was `escaped`, and its
@@ -116,6 +120,8 @@ The crate's own: JavaScript's counting, spaces and trims, which the package has 
   found into a UTF-16 count.
 - **`chars`** and **`text`** turn a text into its characters and back; **`find`** and **`rfind`** find a run of
   characters at or after, or at or before, an index.
+- **`fixed`** writes a finite number with a given count of digits after the point, rounding on the number's
+  exact value, a half going away from nought, as `toFixed` writes it.
 - **`bun_hash`** is what Bun's hash answers for a text: Wyhash of its UTF-8 bytes with seed 0.
 - **`encode_uri_component`** and **`decode_uri_component`** are JavaScript's, the decoding none where
   JavaScript's would throw: an escape that is not two hexadecimal digits, or escaped bytes that are not UTF-8.
@@ -189,6 +195,11 @@ The crate's own.
   its parentheses alone.
 - The module reads a run of characters, so an index it takes or gives counts characters of that run, where
   the package's counts UTF-16 units of its string; the two name the same places.
+- **`AddressReading`** reads with the caller's own sentence letters in place of the Korean ones: **`new`**
+  takes them as ranges of characters, at least one, and its **`address_as_written`**,
+  **`bare_address_at`**, **`glued_after_address`**, **`web_addresses`** and **`web_addresses_in`** are the
+  functions above read with them. Its `Default` holds the Korean letters, as the functions do. The package
+  has it not.
 
 ### `wording`
 

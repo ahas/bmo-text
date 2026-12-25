@@ -4,6 +4,7 @@
 //! the address — is the sentence's. A pair of brackets inside the address, as a wiki page's name carries,
 //! stays in it. Positions are character indices into the text as `js::chars` reads it.
 
+use std::ops::RangeInclusive;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -13,13 +14,6 @@ use crate::js::{SPACE, chars, is_space, text};
 // Korean letters: jamo, compatibility jamo, and the syllables with their extensions.
 const HANGUL: &str = "ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힯ힰ-퟿";
 
-static BARE: LazyLock<Regex> = LazyLock::new(|| {
-  Regex::new(&format!(r#"(?i)^https?://[^{SPACE}<>"'`{HANGUL}]+"#)).expect("a bare address")
-});
-static SENTENCE_LETTER: LazyLock<Regex> =
-  LazyLock::new(|| Regex::new(&format!(r#"[{SPACE}<>"'`{HANGUL}]"#)).expect("a sentence's letter"));
-static GLUED: LazyLock<Regex> =
-  LazyLock::new(|| Regex::new(&format!(r"^[)\]}}.,;:!?]*[{HANGUL}]")).expect("a glued letter"));
 static TRAILING: LazyLock<Regex> = LazyLock::new(|| {
   Regex::new("[.,;:!?'\"\u{2026}\u{3002}\u{3001}\u{300d}\u{300f}\u{300b}\u{ff09}]+$")
     .expect("trailing marks")
@@ -27,20 +21,26 @@ static TRAILING: LazyLock<Regex> = LazyLock::new(|| {
 
 const BRACKETS: [(char, char); 3] = [('(', ')'), ('[', ']'), ('{', '}')];
 
+/// How addresses are read off a text by one set of sentence letters, the letters that end a bare address.
+pub struct AddressReading {
+  bare: Regex,
+  sentence_letter: Regex,
+  glued: Regex,
+}
+
+/// The reading by the Korean letters.
+impl Default for AddressReading {
+  fn default() -> Self {
+    Self::of_class(HANGUL)
+  }
+}
+
+pub(crate) static HANGUL_READING: LazyLock<AddressReading> = LazyLock::new(AddressReading::default);
+
 /// A candidate address as it ends, with what the sentence put after it taken off: everything from the first
 /// space or Korean letter on, the punctuation at its end, and each closing bracket it did not open.
 pub fn address_as_written(candidate: &str) -> String {
-  let cut = SENTENCE_LETTER.find(candidate).map_or(candidate, |letter| &candidate[..letter.start()]);
-  let mut url = TRAILING.replace(cut, "").into_owned();
-
-  for (open, close) in BRACKETS {
-    while url.ends_with(close) && url.matches(open).count() < url.matches(close).count() {
-      url.pop();
-      url = TRAILING.replace(&url, "").into_owned();
-    }
-  }
-
-  url
+  HANGUL_READING.address_as_written(candidate)
 }
 
 /// Whether a text reads as an http or https address with a host, as a browser reads one.
@@ -114,17 +114,13 @@ pub fn markdown_link_at(text: &[char], at: usize) -> Option<MarkdownLink> {
 
 /// The bare address that starts exactly at `at`, cut where the sentence takes over, or none.
 pub fn bare_address_at(text: &[char], at: usize) -> Option<String> {
-  let rest = self::text(&text[at.min(text.len())..]);
-  let found = BARE.find(&rest)?;
-  let url = address_as_written(found.as_str());
-
-  (!url.is_empty() && is_web_address(&url)).then_some(url)
+  HANGUL_READING.bare_address_at(text, at)
 }
 
 /// Whether the sentence runs on with no space after the address that ends at `end`: a Korean letter straight
 /// after it, or after the closing brackets and punctuation it left behind.
 pub fn glued_after_address(text: &[char], end: usize) -> bool {
-  GLUED.is_match(&self::text(&text[end.min(text.len())..]))
+  HANGUL_READING.glued_after_address(text, end)
 }
 
 /// Where a web address stands in a text, end exclusive.
@@ -140,52 +136,116 @@ pub struct FoundAddress {
 /// Every web address a text names, in the order written. A markdown link gives the address in its
 /// parentheses and nothing else.
 pub fn web_addresses(text: &[char]) -> Vec<FoundAddress> {
-  let mut found = vec![];
-  let mut index = 0;
-
-  while index < text.len() {
-    let character = text[index];
-
-    if character == '['
-      && let Some(link) = markdown_link_at(text, index)
-    {
-      let length = link.url.chars().count();
-
-      if is_web_address(&link.url) {
-        found.push(FoundAddress {
-          start: link.end - 1 - length,
-          end: link.end - 1,
-          url: link.url,
-          label: Some(link.label),
-        });
-      }
-
-      index = link.end;
-      continue;
-    }
-
-    if (character == 'h' || character == 'H')
-      && let Some(url) = bare_address_at(text, index)
-    {
-      let length = url.chars().count();
-
-      found.push(FoundAddress {
-        start: index,
-        end: index + length,
-        url,
-        label: None,
-      });
-      index += length;
-      continue;
-    }
-
-    index += 1;
-  }
-
-  found
+  HANGUL_READING.web_addresses(text)
 }
 
 /// The addresses a text names, read off its characters.
 pub fn web_addresses_in(text: &str) -> Vec<FoundAddress> {
   web_addresses(&chars(text))
+}
+
+impl AddressReading {
+  /// A reading whose sentence letters are these ranges, in place of the Korean letters. Panics on an empty
+  /// list or a range that ends before it starts.
+  pub fn new(letters: &[RangeInclusive<char>]) -> Self {
+    let class: String = letters
+      .iter()
+      .map(|range| format!(r"\x{{{:x}}}-\x{{{:x}}}", u32::from(*range.start()), u32::from(*range.end())))
+      .collect();
+
+    Self::of_class(&class)
+  }
+
+  // The letters as a regular expression's class body.
+  fn of_class(letters: &str) -> Self {
+    Self {
+      bare: Regex::new(&format!(r#"(?i)^https?://[^{SPACE}<>"'`{letters}]+"#)).expect("a bare address"),
+      sentence_letter: Regex::new(&format!(r#"[{SPACE}<>"'`{letters}]"#)).expect("a sentence's letter"),
+      glued: Regex::new(&format!(r"^[)\]}}.,;:!?]*[{letters}]")).expect("a glued letter"),
+    }
+  }
+
+  /// [`address_as_written`] by these letters.
+  pub fn address_as_written(&self, candidate: &str) -> String {
+    let cut = self
+      .sentence_letter
+      .find(candidate)
+      .map_or(candidate, |letter| &candidate[..letter.start()]);
+    let mut url = TRAILING.replace(cut, "").into_owned();
+
+    for (open, close) in BRACKETS {
+      while url.ends_with(close) && url.matches(open).count() < url.matches(close).count() {
+        url.pop();
+        url = TRAILING.replace(&url, "").into_owned();
+      }
+    }
+
+    url
+  }
+
+  /// [`bare_address_at`] by these letters.
+  pub fn bare_address_at(&self, text: &[char], at: usize) -> Option<String> {
+    let rest = self::text(&text[at.min(text.len())..]);
+    let found = self.bare.find(&rest)?;
+    let url = self.address_as_written(found.as_str());
+
+    (!url.is_empty() && is_web_address(&url)).then_some(url)
+  }
+
+  /// [`glued_after_address`] by these letters.
+  pub fn glued_after_address(&self, text: &[char], end: usize) -> bool {
+    self.glued.is_match(&self::text(&text[end.min(text.len())..]))
+  }
+
+  /// [`web_addresses`] by these letters.
+  pub fn web_addresses(&self, text: &[char]) -> Vec<FoundAddress> {
+    let mut found = vec![];
+    let mut index = 0;
+
+    while index < text.len() {
+      let character = text[index];
+
+      if character == '['
+        && let Some(link) = markdown_link_at(text, index)
+      {
+        let length = link.url.chars().count();
+
+        if is_web_address(&link.url) {
+          found.push(FoundAddress {
+            start: link.end - 1 - length,
+            end: link.end - 1,
+            url: link.url,
+            label: Some(link.label),
+          });
+        }
+
+        index = link.end;
+        continue;
+      }
+
+      if (character == 'h' || character == 'H')
+        && let Some(url) = self.bare_address_at(text, index)
+      {
+        let length = url.chars().count();
+
+        found.push(FoundAddress {
+          start: index,
+          end: index + length,
+          url,
+          label: None,
+        });
+        index += length;
+        continue;
+      }
+
+      index += 1;
+    }
+
+    found
+  }
+
+  /// [`web_addresses_in`] by these letters.
+  pub fn web_addresses_in(&self, text: &str) -> Vec<FoundAddress> {
+    self.web_addresses(&chars(text))
+  }
 }

@@ -249,3 +249,27 @@ pub fn non_english_letters(text: &str, stretches: &CodeStretches) -> Vec<NonEngl
 pub fn holds_non_english(text: &str) -> bool {
   NON_ENGLISH.is_match(text) || escaped_letters(text).iter().any(|one| is_non_english(one.letter))
 }
+
+/// Whether a text holds a letter outside the Latin script's blocks, written as itself.
+pub fn foreign(text: &str) -> bool {
+  text.chars().any(|letter| letter.is_alphabetic() && !latin(letter))
+}
+
+// Whether a letter is one of the Latin script's: the basic letters, the Latin-1 and extended blocks, the phonetic
+// and modifier letters written beside them, and the Latin ligatures.
+fn latin(letter: char) -> bool {
+  matches!(
+    letter,
+    'a'..='z'
+      | 'A'..='Z'
+      | '\u{AA}'
+      | '\u{B5}'
+      | '\u{BA}'
+      | '\u{C0}'..='\u{2FF}'
+      | '\u{1D00}'..='\u{1DBF}'
+      | '\u{1E00}'..='\u{1EFF}'
+      | '\u{2C60}'..='\u{2C7F}'
+      | '\u{A720}'..='\u{A7FF}'
+      | '\u{FB00}'..='\u{FB06}'
+  )
+}

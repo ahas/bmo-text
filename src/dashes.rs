@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::js::{self, SPACE, chars};
-use crate::web_address::web_addresses;
+use crate::web_address::{AddressReading, HANGUL_READING};
 
 static FENCE: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!("^[{SPACE}]*```")).expect("a fence"));
 static QUOTE: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!("^[{SPACE}]*>")).expect("a quote"));
@@ -126,9 +126,9 @@ struct Swap {
 
 // The stretches of a piece that are not the writer's prose: code spans, web addresses, and words in double
 // quotes, each quote paired within its line.
-fn kept_spans(piece: &[char]) -> Vec<(usize, usize)> {
+fn kept_spans(addresses: &AddressReading, piece: &[char]) -> Vec<(usize, usize)> {
   let mut spans: Vec<(usize, usize)> =
-    web_addresses(piece).iter().map(|found| (found.start, found.end)).collect();
+    addresses.web_addresses(piece).iter().map(|found| (found.start, found.end)).collect();
   let mut offset = 0;
 
   for line in js::text(piece).split('\n') {
@@ -358,7 +358,7 @@ fn rewritten(piece: &[char], mut swaps: Vec<Swap>) -> DashReading {
 }
 
 // A piece with its dashes replaced, and how many it replaced: each dash makes one swap.
-fn piece_without_dashes(text: &str) -> DashReading {
+fn piece_without_dashes(addresses: &AddressReading, text: &str) -> DashReading {
   if !any_dash(text) {
     return DashReading {
       text: text.to_owned(),
@@ -367,7 +367,7 @@ fn piece_without_dashes(text: &str) -> DashReading {
   }
 
   let piece = chars(text);
-  let kept = kept_spans(&piece);
+  let kept = kept_spans(addresses, &piece);
   let ends: Vec<usize> = (0..piece.len())
     .filter(|at| matches!(piece[*at], '.' | '!' | '?' | '\u{3002}'))
     .filter(|at| AFTER_SENTENCE.is_match(&js::text(&piece[at + 1..])))
@@ -394,6 +394,11 @@ pub fn without_dashes(text: &str, wrapped: bool) -> String {
 /// A text with every dash left between words replaced, as `without_dashes` gives it, and how many dashes it
 /// replaced: nought for a text whose dashes are all its own, in code, quotations, addresses or tables.
 pub fn read_dashes(text: &str, wrapped: bool) -> DashReading {
+  read_dashes_by(&HANGUL_READING, text, wrapped)
+}
+
+/// [`read_dashes`] with the addresses the text keeps read by `addresses`.
+pub fn read_dashes_by(addresses: &AddressReading, text: &str, wrapped: bool) -> DashReading {
   if !any_dash(text) {
     return DashReading {
       text: text.to_owned(),
@@ -428,7 +433,7 @@ pub fn read_dashes(text: &str, wrapped: bool) -> DashReading {
       let piece = lines.join("\n");
 
       if *prose {
-        piece_without_dashes(&piece)
+        piece_without_dashes(addresses, &piece)
       } else {
         DashReading {
           text: piece,
