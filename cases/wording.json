@@ -463,6 +463,23 @@
   ],
   "bannedTermsIn": [
     {
+      "name": "a Korean term inside a phrase of its own sense passes",
+      "args": [
+        "다리 밑에 있어",
+        [
+          {
+            "lang": "ko",
+            "term": "다리",
+            "instead": "경로",
+            "keeps": [
+              "다리 밑"
+            ]
+          }
+        ]
+      ],
+      "answer": []
+    },
+    {
       "name": "a term is named once however often it is used",
       "args": [
         "click the tool strip, then the tool strip again",
